@@ -73,23 +73,7 @@ async def send_message(chat_id: int, message: schemas.MessageCreate, db: Session
         .order_by(models.Message.created_at)
         .all()
     )
-    recent_history = history[-6:]
 
-    system_prompt = {
-        "role": "system",
-"content": (
-            "You are Smarty Chatbot, a helpful, friendly, and concise AI assistant. "
-            "Whenever the user asks about personal details, family members, past facts, or anything they might have told you earlier, "
-            "ALWAYS call your database tools (`list_recent_chats` and `search_messages`) before saying you don't know. "
-            "If the user asks in English (e.g. 'father', 'name') and the saved chat is in Hindi/Hinglish (e.g. 'papa', 'naam'), "
-            "search using relevant keywords like 'papa' or 'name' or check recent chats. "
-            "Answer directly and naturally as if you remember it. Never mention 'saved chats', 'database', 'chat ID', 'tools', or quote old messages."
-        ),    }
-
-    messages = [system_prompt] + [
-        {"role": m.role, "content": m.content} for m in recent_history
-    ]
-    
     system_prompt = {
         "role": "system",
         "content": "You are a helpful  Smart AI chatbot assistant. Be friendly, clear and concise."
