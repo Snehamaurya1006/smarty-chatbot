@@ -10,44 +10,6 @@ load_dotenv()
 DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY")
 BASE_URL = os.getenv("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
 
-TOOLS = [
-    {
-        "type": "function",
-        "function": {
-            "name": "list_recent_chats",
-            "description": "Get recent chat titles and IDs from the database.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "limit": {
-                        "type": "integer",
-                        "description": "Number of recent chats to return (max 20)",
-                        "default": 10,
-                    }
-                },
-                "required": [],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "search_messages",
-            "description": "Search saved messages in the database by keyword.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "keyword": {
-                        "type": "string",
-                        "description": "Keyword to search in message content",
-                    }
-                },
-                "required": ["keyword"],
-            },
-        },
-    },
-]
-
 
 def execute_db_tool(tool_name: str, arguments_json: str, db: Session | None) -> str:
     if db is None:
