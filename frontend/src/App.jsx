@@ -10,6 +10,8 @@ import {
   Sparkles,
   User,
   AlertCircle,
+  ImagePlus,
+  X,
 } from "lucide-react";
 import "./App.css";
 
@@ -30,8 +32,28 @@ function App() {
   const textareaRef = useRef(null);
   const tooLongNoticeTimeoutRef = useRef(null);
   const [currentChatTitle, setCurrentChatTitle] = useState("New Chat");
+  //image
+  const [selectedFile, setSelectedFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const fileInputRef = useRef(null);
+
+  const handleFileChange = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setSelectedFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  };
+
+  const clearSelectedFile = () => {
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  };
+  //
   const { chatId: urlChatId } = useParams();
   const navigate = useNavigate();
+
+  
 
   const showTooLongWarning = () => {
     setShowTooLongNotice(true);
@@ -125,7 +147,7 @@ const createNewChat = async () => {
   const sendMessage = async (e) => {
     if (e) e.preventDefault();
     const promptText = input.trim();
-    if (!promptText || loading || promptText.length >= MAX_CHARS) return;
+    if ((!promptText && !selectedFile) || loading || promptText.length >= MAX_CHARS) return;
 
     let chatId = currentChatId;
 
@@ -137,17 +159,22 @@ const createNewChat = async () => {
         setChats((prev) => [res.data, ...prev]);
       }
 
-      const userMessage = { role: "user", content: promptText, id: Date.now() };
+      const formData = new FormData();
+        formData.append("content", promptText);
+        if (selectedFile) {
+          formData.append("image", selectedFile);
+        }
+
+      const userMessage = { role: "user", content: promptText || `[Uploaded image: ${selectedFile.name}]`,imagePreview: previewUrl, id: Date.now() };
       setMessages((prev) => [...prev, userMessage]);
       setInput("");
+      clearSelectedFile();
       if (textareaRef.current) {
         textareaRef.current.style.height = "auto";
       }
       setLoading(true);
 
-      const res = await axios.post(`${API}/chats/${chatId}/messages`, {
-        content: promptText,
-      });
+      const res = await axios.post(`${API}/chats/${chatId}/messages`, formData);
       setMessages((prev) => [...prev, res.data]);
       fetchChats();
     } catch (err) {
@@ -304,7 +331,21 @@ const createNewChat = async () => {
                       <Sparkles size={16} />
                     </div>
                   )}
-                  <div className="bubble">{msg.content}</div>
+                 <div className="bubble">
+  {msg.imagePreview && (
+    <img
+      src={msg.imagePreview}
+      alt="Uploaded"
+      style={{
+        maxWidth: "220px",
+        borderRadius: "8px",
+        marginBottom: "6px",
+        display: "block",
+      }}
+    />
+  )}
+  {msg.content}
+</div>
                   {msg.role === "user" && (
                     <div className="avatar user-avatar">
                       <User size={16} />
@@ -333,25 +374,65 @@ const createNewChat = async () => {
         {/* Composer */}
         <div className="composer-wrapper">
           <form className="input-area" onSubmit={sendMessage}>
-            <textarea
-              ref={textareaRef}
-              rows={1}
-              maxLength={MAX_CHARS}
-              value={input}
-              onChange={handleInputResize}
-              onKeyDown={handleKeyDown}
-              onPaste={handlePaste}
-              placeholder="Message Smarty Chatbot..."
-              disabled={loading}
+            {selectedFile && previewUrl && (
+              <div className="attachment-preview">
+                <img
+                  src={previewUrl}
+                  alt={`Preview of ${selectedFile.name}`}
+                  className="attachment-preview-image"
+                />
+                <span className="attachment-filename" title={selectedFile.name}>
+                  {selectedFile.name}
+                </span>
+                <button
+                  type="button"
+                  className="attachment-remove"
+                  onClick={clearSelectedFile}
+                  title="Remove image"
+                  aria-label="Remove selected image"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            )}
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileChange}
+              style={{ display: "none" }}
             />
-            <button
-              type="submit"
-              className="send-btn"
-              disabled={loading || !input.trim() || input.length >= MAX_CHARS}
-              title="Send message"
-            >
-              <ArrowUp size={18} />
-            </button>
+            <div className="composer-input-row">
+              <button
+                type="button"
+                className="icon-btn"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={loading}
+                title="Upload image"
+                aria-label="Upload image"
+              >
+                <ImagePlus size={18} />
+              </button>
+              <textarea
+                ref={textareaRef}
+                rows={1}
+                maxLength={MAX_CHARS}
+                value={input}
+                onChange={handleInputResize}
+                onKeyDown={handleKeyDown}
+                onPaste={handlePaste}
+                placeholder="Message Smarty Chatbot..."
+                disabled={loading}
+              />
+              <button
+                type="submit"
+                className="send-btn"
+                disabled={loading || (!input.trim() && !selectedFile) || input.length >= MAX_CHARS}
+                title="Send message"
+              >
+                <ArrowUp size={18} />
+              </button>
+            </div>
           </form>
           {showTooLongNotice && (
             <p className="too-long-notice" role="status">

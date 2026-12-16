@@ -387,12 +387,67 @@ body,
 
 .input-area {
   display: flex;
-  align-items: flex-end;
-  gap: 10px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
   background-color: var(--bg-input);
   border: 1px solid var(--border-subtle);
   border-radius: 24px;
   padding: 10px 12px 10px 18px;
+}
+
+.attachment-preview {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  align-self: flex-start;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px;
+  border-radius: 14px;
+  background-color: #252525;
+  color: var(--text-primary);
+}
+
+.attachment-preview-image {
+  width: 72px;
+  height: 72px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.attachment-filename {
+  max-width: min(260px, 35vw);
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachment-remove {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.35);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+.attachment-remove:hover {
+  background-color: rgba(0, 0, 0, 0.6);
+}
+
+.composer-input-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  min-width: 0;
 }
 
 .input-area:focus-within {
